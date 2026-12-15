@@ -25,23 +25,9 @@ ok:'<circle cx="12" cy="12" r="11" fill="#2BB683"/><path d="m7 12.5 3.2 3.2L17 9
 rp:'<path d="M10 7.5 5 12l5 4.5M5 12h9a5 5 0 0 1 5 5v1.5"/>',
 pin:'<path d="M13 1C6.4 1 1 6.2 1 12.8 1 21.6 13 33 13 33s12-11.4 12-20.2C25 6.2 19.6 1 13 1z" fill="#E2513F" stroke="#fff" stroke-width="1.5"/><circle cx="13" cy="12.5" r="4.5" fill="#fff"/>'
 };
-const room=(wl,bd,bl)=>svg('0 0 160 100',`<rect width="160" height="100" fill="${wl}"/><rect y="70" width="160" height="30" fill="#C8AE86"/><path d="M0 70h160" stroke="#B39A72"/><rect x="104" y="14" width="40" height="34" rx="2" fill="#CFE9F2" stroke="#fff" stroke-width="3"/><path d="M124 14v34M104 31h40" stroke="#fff" stroke-width="2"/><path d="M104 48 84 70h52l8-22z" fill="#fff" opacity=".22"/><rect x="20" y="14" width="44" height="11" rx="2.5" fill="#fff" stroke="#D5DBD8"/><path d="M26 21.5h32" stroke="#C9D2CE"/><rect x="10" y="40" width="5" height="36" rx="2" fill="${bd}"/><rect x="10" y="56" width="78" height="20" rx="3" fill="${bd}"/><rect x="12" y="50" width="74" height="11" rx="3" fill="#fff"/><rect x="16" y="44" width="20" height="9" rx="3.5" fill="#F4EFE5"/><rect x="42" y="50" width="44" height="13" rx="2.5" fill="${bl}"/><rect x="128" y="58" width="22" height="18" rx="2" fill="#8C6E4E"/><path d="M130 64h18" stroke="#6E5338"/>`);
 
 /* the two conversations: [kind, content, time, tapped button] */
 const TH={
-tenant:[
-['o','Hi, PG for girls near Powai? Budget around 20k, joining 1 Dec','10:41'],
-['i',"Hi, I'm Sally, the AI assistant for these PGs. Just you, or with a friend? And do you need a veg kitchen?",'10:41'],
-['o','just me. veg preferred, ok with anything','10:42'],
-['room',{n:'Hiranandani Gardens, Powai',p:'Rs 20,000/month, all-in',d:'Food, electricity, AC and upkeep included. 2-sharing, 2 beds left.',r:'House rules: girls only, veg kitchen, no overnight guests, one month notice.',ph:'Photo 2 Nov',c:['#EADFCB','#4F6F61','#8CC2AE']},'10:42'],
-['room',{n:'Marol, near Metro',p:'Rs 15,000/month, all-in',d:'Food, electricity, AC and upkeep included. 3-sharing, 1 bed left.',r:'House rules: girls only, any food, one month notice.',ph:'Photo 1 Nov',c:['#DCE6E1','#6B5A49','#F2B866']},'10:42'],
-['o','first one looks good. can I visit this weekend?','10:43'],
-['btn',{t:'Pick a slot to see the bed at Hiranandani Gardens.',b:['Sat 11:00','Sun 16:00','Another time']},'10:43'],
-['o','Sat 11:00','10:43',0],
-['ok',{h:'Visit booked',t:'Saturday 11:00 at Hiranandani Gardens. The house manager meets you at the gate.'},'10:43'],
-['loc',{n:'Hiranandani Gardens',a:'Powai, Mumbai 400076'},'10:43'],
-['btn',{t:"I'll remind you Saturday morning. You pay nothing until you have seen the bed.",b:['Talk to the manager']},'10:44']
-],
 operator:[
 ['i',"New inquiry for Hiranandani Gardens: girls' flat, budget Rs 20,000, joining 1 Dec. I sent the room, price and house rules.",'10:40'],
 ['card',{h:'Approve this reply?',to:'To +91 98xxx xxx21',t:'Saturday 11:00 confirmed at Hiranandani Gardens. The house manager meets you at the gate.',b:['Approve','Edit','Hold']},'10:41'],
@@ -56,7 +42,7 @@ operator:[
 ]};
 /* the operators page: one excerpt for each job Sally runs */
 {const O=TH.operator;TH.ops=[O[0],O[5],O[6],['i','Saved against Bed 3, Hiranandani Gardens. I will send the renewal when it is due.','12:40'],['rep',{h:'Daily summary',s:'Hiranandani Gardens',l:[['Rent reminders sent to tenants'],['Visit reminder sent for Sat 11:00'],['Renewal notice sent for Bed 2']]},'20:00'],O[9]]}
-const HEAD={tenant:'Today',operator:'Thursday'};
+const HEAD={operator:'Thursday'};
 
 function el(m,prev){
 const [k,v,t]=m,e=d.createElement('div');
@@ -65,7 +51,6 @@ const side=k==='o'?'o':'i',ps=prev&&prev[0]!=='day'?(prev[0]==='o'?'o':'i'):'';
 e.className='m '+side+(ps!==side?' tl':'');
 const tm=`<span class="t">${t}${side==='o'?svg('0 0 16 11',IC.tk):''}</span>`;
 if(k==='o'||k==='i')e.innerHTML=esc(v)+tm;
-else if(k==='room'){e.classList.add('img');e.innerHTML=`<div class="pic">${room(...v.c)}<span class="ds">${v.ph}</span></div><div class="cap"><b>${esc(v.n)}</b><b>${esc(v.p)}</b>${esc(v.d)}<span class="ru">${esc(v.r)}</span>${tm}</div>`}
 else if(k==='btn'||k==='card')e.innerHTML=(v.h?`<span class="card-h">${esc(v.h)}</span>`:'')+(v.to?`<span class="card-to">${esc(v.to)}</span>`:'')+esc(v.t)+tm+`<div class="rb">${v.b.map(b=>`<span>${svg('0 0 24 24',IC.rp)}${esc(b)}</span>`).join('')}</div>`;
 else if(k==='ok')e.innerHTML=`<span class="ok-h">${svg('0 0 24 24',IC.ok)}${esc(v.h)}</span>${esc(v.t)}${tm}`;
 else if(k==='loc'){e.classList.add('loc');e.innerHTML=`<div class="map">${svg('0 0 26 34',IC.pin)}</div><div class="cap"><b>${esc(v.n)}</b>${esc(v.a)}${tm}</div>`}
@@ -116,77 +101,10 @@ const IO=(cb,o)=>'IntersectionObserver' in w?new IntersectionObserver(cb,o):null
 const nav=$('.nav');
 if(nav){const ns=()=>nav.classList.toggle('solid',scrollY>40);addEventListener('scroll',ns,{passive:true});ns()}
 
-function seg(el,cb){
-const bs=$$('button',el);
-const set=(i,f)=>{bs.forEach((b,j)=>{b.setAttribute('aria-checked',j===i);b.tabIndex=j===i?0:-1});el.style.setProperty('--k',i);f&&bs[i].focus();cb(bs[i].dataset.p)};
-bs.forEach((b,i)=>{b.addEventListener('click',()=>set(i));b.addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(k){e.preventDefault();set((i+k+bs.length)%bs.length,1)}})});
-}
-
-/* chip lanes: demand meets supply at the phone (desktop only) */
-function lanes(ph){
-const L=$('.lanes');if(!L||R||!L.animate)return;
-const mq=DK;
-const D=['PG near Marol? 1 Dec','2 beds for girls, Powai','Veg kitchen? AC?','Can I visit Saturday?'],S=['Bed free in Marol, 1 Dec','2-sharing AC, Powai',"Girls' flat, veg kitchen",'Visit slots Sat and Sun'];
-let k=1,tm=0,seen=true;
-const mk=(ln,t)=>{const e=d.createElement('span');e.className='chip '+ln[0];e.textContent=t;$('.lane.'+ln,L).appendChild(e);return e};
-const fly=(e,a,b,ms,ez,out)=>e.animate([{transform:`translate3d(${a|0}px,0,0)`,opacity:1},{transform:`translate3d(${b|0}px,0,0)`,opacity:out?0:1}],{duration:ms,easing:ez||'cubic-bezier(.22,1,.36,1)',fill:'forwards'});
-const IN='cubic-bezier(.64,0,.78,0)';
-const cyc=()=>{
-const lr=L.getBoundingClientRect(),q=ph.getBoundingClientRect(),W=lr.width,pl=q.left-lr.left,pr=q.right-lr.left,pc=(pl+pr)/2;
-const a=mk('d',D[k]),b=mk('s',S[k]),aw=a.offsetWidth,bw=b.offsetWidth,ax=pl-aw-18,bx=Math.min(pr+18,W-bw*.6);
-fly(a,-aw-24,ax,2700);fly(b,W+24,bx,2700);
-setTimeout(()=>{a.classList.add('hit');b.classList.add('hit')},2450);
-setTimeout(()=>{fly(a,ax,pc-aw/2,950,IN,1);fly(b,bx,pc-bw/2,950,IN,1)},3300);
-setTimeout(()=>{a.remove();b.remove()},4400);
-const x=mk('d2',D[(k+2)%4]),y=mk('s2',S[(k+3)%4]);
-fly(x,-x.offsetWidth-24,W+24,8400,'linear').onfinish=()=>x.remove();
-fly(y,W+24,-y.offsetWidth-24,9200,'linear').onfinish=()=>y.remove();
-k=(k+1)%4;
-};
-const tick=()=>{cyc();tm=setTimeout(tick,6200)};
-const run=()=>{const on=mq.matches&&seen&&!d.hidden;if(on&&!tm)tick();else if(!on&&tm){clearTimeout(tm);tm=0;$$('.chip',L).forEach(c=>c.remove())}};
-const o=IO(([e])=>{seen=e.isIntersecting;run()});o&&o.observe(L);
-mq.addEventListener&&mq.addEventListener('change',run);d.addEventListener('visibilitychange',run);run();
-}
-
-/* pointer depth: lanes, phone, foreground chips, light */
-function depth(st){
-if(R||!w.matchMedia('(pointer:fine)').matches)return;
-const sky=$('.sky');let f=0,mx=.5,my=.5;
-addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;mx=e.clientX/innerWidth;my=e.clientY/innerHeight;
-f||(f=requestAnimationFrame(()=>{f=0;const s=st.style,x=mx-.5,y=my-.5;s.setProperty('--px',x.toFixed(3));s.setProperty('--py',y.toFixed(3));s.setProperty('--ry',(x*8).toFixed(2)+'deg');s.setProperty('--rx',(-y*5).toFixed(2)+'deg');
-if(sky){sky.style.setProperty('--x',(mx*100).toFixed(1)+'%');sky.style.setProperty('--y',(my*100).toFixed(1)+'%')}}))},{passive:true});
-}
-
-/* the story. 1024 and up: one pinned phone, the steps scrub it. Under 1024: the phone loops its replay
-   and scrolls away, and each step card carries its own static excerpt of the chat. */
 /* a static excerpt of a thread: the messages at the listed indexes; a tapped button stays marked */
 function excerpt(c,L,xs){if(!L)return;xs.split(',').map(Number).forEach((i,j,a)=>{c.appendChild(el(L[i],j?L[a[j-1]]:null));const t=L[i][3];if(t!==undefined){const rb=$$('.rb',c).pop();rb&&rb.children[t]&&rb.children[t].classList.add('tap')}})}
 $$('[data-th][data-x]').forEach(x=>{const c=$('.wa-th',x);c&&excerpt(c,TH[x.dataset.th],x.dataset.x)});
 
-const story=$('.story');
-if(story){
-const box=$('.phone[data-thread]',story),P=phone(box,'tenant');transcript(box,['tenant','operator']);
-$$('.step[data-x]',story).forEach(s=>{const c=$('.xc .wa-th',s);c&&excerpt(c,TH[s.parentNode.dataset.side],s.dataset.x)});
-let act=-1,seen=true,so=null;
-const vis=()=>$$('.steps:not([hidden]) .step',story),num=$('.stp b',story),tot=$('.stp span',story);
-P.cb=n=>{if(!num)return;const u=vis().map(s=>+s.dataset.upto),k=u.findIndex(x=>x>=n);num.textContent=k<0?u.length:k+1;if(tot)tot.textContent=u.length};
-const mark=i=>{const ss=vis();ss.forEach((x,j)=>{x.classList.toggle('on',j===i);x.classList.toggle('past',j<i)});const ol=ss[0]&&ss[0].parentNode,n=i>-1&&$('.n',ss[i]);ol&&ol.style.setProperty('--fill',n?Math.max(0,n.getBoundingClientRect().top-ol.getBoundingClientRect().top+.5).toFixed(1)+'px':'0px')};
-const go=(i,anim)=>{const s=vis()[i];if(!s)return;act=i;P.run++;typing(P,false);mark(i);show(P,+s.dataset.upto,anim&&!R)};
-const full=()=>{P.run++;typing(P,false);show(P,99)};
-const loop=async()=>{for(;;){await play(P);if(!P.done)return;const r=P.run;await wait(3600);while(P.run===r&&!seen)await wait(700);if(P.run!==r||DK.matches)return}};
-const run=()=>R?full():DK.matches?play(P):loop();
-const vo=IO(([e])=>{seen=e.isIntersecting},{threshold:.2});vo&&vo.observe(box);
-run();
-const watch=()=>{so&&so.disconnect();so=null;if(!DK.matches)return;so=IO(es=>es.forEach(e=>{if(!e.isIntersecting)return;const i=vis().indexOf(e.target);if(i>-1&&i!==act)go(i,true)}),{rootMargin:'-42% 0px -50% 0px'});so&&$$('.step',story).forEach(s=>so.observe(s))};
-watch();DK.addEventListener&&DK.addEventListener('change',()=>{watch();if(!DK.matches){act=-1;mark(-1);run()}});
-$$('.step',story).forEach(s=>s.addEventListener('mouseenter',()=>{if(!DK.matches)return;const i=vis().indexOf(s);if(i<0)return;if(i!==act)go(i,true);hl(P,+s.dataset.upto)}));
-const hero=$('.hero',story),ho=IO(([e])=>{if(e.isIntersecting&&act>-1){act=-1;mark(-1);full()}},{threshold:.6});
-ho&&hero&&ho.observe(hero);
-const sg=$('.seg',story);
-sg&&seg(sg,p=>{const i=act;box.classList.add('fade');P.run++;setTimeout(()=>{P.p=p;typing(P,false);$$('[data-side]',story).forEach(x=>x.hidden=x.dataset.side!==p);box.classList.remove('fade');if(i>-1&&DK.matches){act=-1;go(Math.min(i,vis().length-1),false)}else{act=-1;mark(-1);run()}},R?0:300)});
-lanes(box);depth(story);
-}
 
 /* sub-page phones play when seen; under 1024 they keep replaying */
 $$('.phone[data-play]').forEach(box=>{const P=phone(box,box.dataset.play);transcript(box,[P.p]);
